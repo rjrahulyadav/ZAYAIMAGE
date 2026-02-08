@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAYA AIMAGE - AI Image Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(100px);
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 20s infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 3s ease infinite, glowPulse 2s ease-in-out infinite;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        @keyframes gradientText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(131, 56, 236, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(131, 56, 236, 1)); }
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            color: #aaa;
+            margin-bottom: 10px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .typing-text {
+            font-size: 1.2rem;
+            color: #06ffa5;
+            height: 30px;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .input-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(131, 56, 236, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(131, 56, 236, 0.3);
+            border-radius: 15px;
+            color: #fff;
+            padding: 20px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8338ec;
+            box-shadow: 0 0 30px rgba(131, 56, 236, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        /* Style Selector */
+        .style-selector {
+            margin-bottom: 20px;
+        }
+
+        .style-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .style-btn {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .style-btn:hover, .style-btn.active {
+            background: rgba(131, 56, 236, 0.3);
+            border-color: #8338ec;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(131, 56, 236, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(131, 56, 236, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Result Section */
+        .result-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #666;
+        }
+
+        .placeholder-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .generated-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: zoomIn 0.5s ease;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #8338ec;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #8338ec;
+            font-size: 1.2rem;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Examples */
+        .examples {
+            margin-top: 20px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .example-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .example-item:hover {
+            background: rgba(131, 56, 236, 0.2);
+            border-color: #8338ec;
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .logo {
+                font-size: 3.5rem;
+            }
+            .container {
+                padding: 30px 15px;
+            }
+            .input-section, .result-section {
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 40px 0;
+            }
+            .logo {
+                font-size: 2.8rem;
+                letter-spacing: 1px;
+            }
+            .tagline {
+                font-size: 1.2rem;
+            }
+            .typing-text {
+                font-size: 1rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .style-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn {
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+            textarea {
+                height: 120px;
+                font-size: 0.95rem;
+            }
+            .result-section {
+                min-height: 400px;
+            }
+            .generated-image {
+                max-height: 400px;
+            }
+            .example-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 10px;
+            }
+            .hero {
+                padding: 30px 0;
+            }
+            .logo {
+                font-size: 2.2rem;
+            }
+            .tagline {
+                font-size: 1rem;
+            }
+            .typing-text {
+                font-size: 0.9rem;
+            }
+            .input-section, .result-section {
+                padding: 25px 15px;
+                border-radius: 15px;
+            }
+            .section-title {
+                font-size: 1.3rem;
+            }
+            .style-options {
+                gap: 8px;
+            }
+            .style-btn {
+                padding: 8px;
+                font-size: 0.75rem;
+            }
+            .btn {
+                padding: 14px;
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+            }
+            textarea {
+                height: 100px;
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+            .result-section {
+                min-height: 300px;
+                padding: 20px 10px;
+            }
+            .placeholder-icon {
+                font-size: 3.5rem;
+            }
+            .placeholder h3 {
+                font-size: 1.1rem;
+            }
+            .placeholder p {
+                font-size: 0.9rem;
+            }
+            .generated-image {
+                max-height: 350px;
+            }
+            .spinner {
+                width: 50px;
+                height: 50px;
+            }
+            .loading-text {
+                font-size: 1rem;
+            }
+            .example-item {
+                padding: 10px;
+                font-size: 0.8rem;
+            }
+            .style-label {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-text {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .footer-brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 3s ease infinite;
+            letter-spacing: 1px;
+        }
+
+        .footer-heart {
+            color: #ff006e;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <div class="container">
+        <div class="hero">
+            <h1 class="logo">✨ ZAYA AIMAGE</h1>
+            <p class="tagline">Transform Words into Stunning Visuals</p>
+            <div class="typing-text" id="typingText"></div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Create Your Vision</h2>
+                
+                <textarea id="prompt" placeholder="Describe your image in detail... e.g., 'A majestic lion in a mystical forest at sunset, photorealistic, 4k'"></textarea>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="enhanceBtn">
+                        <span>✨ Enhance Prompt</span>
+                    </button>
+                </div>
+
+                <div class="style-selector">
+                    <label class="style-label">Image Style</label>
+                    <div class="style-options">
+                        <button class="style-btn active" data-style="photorealistic">📸 Realistic</button>
+                        <button class="style-btn" data-style="digital art">🎨 Digital Art</button>
+                        <button class="style-btn" data-style="anime">🌸 Anime</button>
+                        <button class="style-btn" data-style="oil painting">🖼️ Painting</button>
+                        <button class="style-btn" data-style="3d render">🎮 3D Render</button>
+                        <button class="style-btn" data-style="cinematic">🎬 Cinematic</button>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="generateBtn">
+                        <span>🚀 Generate</span>
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <span>🔄 Reset</span>
+                    </button>
+                </div>
+
+                <div class="examples">
+                    <label class="style-label">Quick Examples</label>
+                    <div class="example-grid">
+                        <div class="example-item">🌆 Futuristic city at night</div>
+                        <div class="example-item">🐉 Dragon breathing fire</div>
+                        <div class="example-item">🌌 Galaxy with nebula</div>
+                        <div class="example-item">🏰 Medieval castle</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="placeholder" id="placeholder">
+                    <div class="placeholder-icon">🎨</div>
+                    <h3>Your Masterpiece Appears Here</h3>
+                    <p>Enter a prompt and click Generate</p>
+                </div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Creating magic...</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%;">
+                    <img id="generatedImage" class="generated-image" style="display: none;">
+                    <button class="btn btn-primary" id="downloadBtn" style="display: none;">
+                        <span>💾 Download Image</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p class="footer-text">Developed with <span class="footer-heart">❤️</span> by</p>
+            <p class="footer-brand">ZAYA CODE HUB TEAM</p>
+        </div>
+    </div>
+
+    <script>
+        // Typing Animation
+        const phrases = [
+            "Powered by Advanced AI",
+            "Create Anything You Imagine",
+            "High Quality Results",
+            "Fast & Free Forever"
+        ];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeText() {
+            const typingElement = document.getElementById('typingText');
+            const currentPhrase = phrases[phraseIndex];
+
+            if (isDeleting) {
+                typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                setTimeout(() => isDeleting = true, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+            }
+
+            setTimeout(typeText, isDeleting ? 50 : 100);
+        }
+
+        typeText();
+
+        // Particles
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            document.body.appendChild(particle);
+        }
+
+        // Main Functionality
+        const promptTextarea = document.getElementById('prompt');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const enhanceBtn = document.getElementById('enhanceBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loading = document.getElementById('loading');
+        const placeholder = document.getElementById('placeholder');
+        const generatedImage = document.getElementById('generatedImage');
+        const styleButtons = document.querySelectorAll('.style-btn');
+        const exampleItems = document.querySelectorAll('.example-item');
+
+        let selectedStyle = 'photorealistic';
+
+        // Enhance Prompt Function
+        function enhancePrompt(prompt) {
+            const enhancements = [
+                'highly detailed',
+                'professional quality',
+                '8k resolution',
+                'masterpiece',
+                'best quality',
+                'ultra detailed',
+                'sharp focus',
+                'vivid colors',
+                'perfect composition',
+                'trending on artstation'
+            ];
+            
+            // Add random enhancements
+            const selectedEnhancements = [];
+            for (let i = 0; i < 3; i++) {
+                const randomIndex = Math.floor(Math.random() * enhancements.length);
+                if (!selectedEnhancements.includes(enhancements[randomIndex])) {
+                    selectedEnhancements.push(enhancements[randomIndex]);
+                }
+            }
+            
+            return `${prompt}, ${selectedEnhancements.join(', ')}`;
+        }
+
+        // Enhance Button
+        enhanceBtn.addEventListener('click', () => {
+            const prompt = promptTextarea.value.trim();
+            if (!prompt) {
+                alert('⚠️ Please enter a prompt first');
+                return;
+            }
+            const enhanced = enhancePrompt(prompt);
+            promptTextarea.value = enhanced;
+            
+            // Visual feedback
+            enhanceBtn.style.background = 'linear-gradient(45deg, #06ffa5, #00d4ff)';
+            setTimeout(() => {
+                enhanceBtn.style.background = '';
+            }, 1000);
+        });
+
+        // Style Selection
+        styleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                styleButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedStyle = btn.dataset.style;
+            });
+        });
+
+        // Example Selection
+        exampleItems.forEach(item => {
+            item.addEventListener('click', () => {
+                promptTextarea.value = item.textContent.substring(2);
+            });
+        });
+
+        // Generate Image
+        generateBtn.addEventListener('click', () => {
+            const prompt = promptTextarea.value.trim();
+            if (!prompt) {
+                alert('⚠️ Please enter a description');
+                return;
+            }
+
+            const fullPrompt = `${prompt}, ${selectedStyle}, highly detailed, 8k, professional`;
+            const encodedPrompt = encodeURIComponent(fullPrompt);
+            const seed = Math.floor(Math.random() * 1000000);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?seed=${seed}&width=1024&height=1024&nologo=true&enhance=true`;
+
+            placeholder.style.display = 'none';
+            generatedImage.style.display = 'none';
+            loading.classList.add('show');
+            generateBtn.disabled = true;
+
+            const img = new Image();
+            img.onload = () => {
+                generatedImage.src = imageUrl;
+                generatedImage.style.display = 'block';
+                downloadBtn.style.display = 'inline-block';
+                loading.classList.remove('show');
+                generateBtn.disabled = false;
+            };
+            img.onerror = () => {
+                loading.classList.remove('show');
+                placeholder.style.display = 'block';
+                generateBtn.disabled = false;
+                alert('❌ Failed to generate. Please try again.');
+            };
+            img.src = imageUrl;
+        });
+
+        // Download Button
+        downloadBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(generatedImage.src);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `zaya-aimage-${Date.now()}.png`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Right-click the image and select "Save image as..."');
+            }
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+            promptTextarea.value = '';
+            generatedImage.style.display = 'none';
+            downloadBtn.style.display = 'none';
+            placeholder.style.display = 'block';
+            loading.classList.remove('show');
+        });
+
+        // Download on image click
+        generatedImage.addEventListener('click', async () => {
+            downloadBtn.click();
+        });
+
+        // Enter to generate
+        promptTextarea.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

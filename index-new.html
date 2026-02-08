@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAYA AIMAGE - AI Image Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            z-index: -1;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 50px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error {
+            display: none;
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 15px;
+            padding: 15px;
+            color: #c33;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .history {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .history-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: #666;
+            font-size: 0.9rem;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">✨ ZAYA AIMAGE</h1>
+            <p class="tagline">Create Stunning AI Images in Seconds</p>
+        </div>
+
+        <div class="input-section">
+            <label class="input-label">Describe Your Image</label>
+            <textarea id="prompt" placeholder="e.g., A futuristic city at sunset with flying cars and neon lights"></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" id="generateBtn">🎨 Generate Image</button>
+            <button class="btn btn-secondary" id="exampleBtn">💡 Random Idea</button>
+            <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">Creating your masterpiece...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <img id="generatedImage" class="generated-image" alt="Generated Image">
+            <div class="button-group">
+                <button class="btn btn-primary" id="downloadBtn">💾 Download Image</button>
+            </div>
+        </div>
+
+        <div class="history">
+            <h3 class="history-title">Recent Prompts</h3>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        const promptTextarea = document.getElementById('prompt');
+        const generateBtn = document.getElementById('generateBtn');
+        const exampleBtn = document.getElementById('exampleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const resultSection = document.getElementById('resultSection');
+        const generatedImage = document.getElementById('generatedImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const historyList = document.getElementById('historyList');
+
+        let promptHistory = JSON.parse(localStorage.getItem('promptHistory')) || [];
+
+        function updateHistory() {
+            historyList.innerHTML = '';
+            promptHistory.slice(-5).reverse().forEach(prompt => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.textContent = prompt;
+                div.onclick = () => promptTextarea.value = prompt;
+                historyList.appendChild(div);
+            });
+        }
+
+        updateHistory();
+
+        function generateImage(prompt) {
+            const encodedPrompt = encodeURIComponent(prompt);
+            const seed = Math.floor(Math.random() * 1000000);
+            return `https://image.pollinations.ai/prompt/${encodedPrompt}?seed=${seed}&width=768&height=768&nologo=true`;
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 5000);
+        }
+
+        generateBtn.addEventListener('click', () => {
+            const prompt = promptTextarea.value.trim();
+            if (!prompt) {
+                showError('⚠️ Please enter a description for your image');
+                return;
+            }
+
+            loading.classList.add('show');
+            errorDiv.classList.remove('show');
+            resultSection.classList.remove('show');
+            generateBtn.disabled = true;
+
+            const imageUrl = generateImage(prompt);
+            const img = new Image();
+            
+            img.onload = () => {
+                generatedImage.src = imageUrl;
+                loading.classList.remove('show');
+                resultSection.classList.add('show');
+                generateBtn.disabled = false;
+                
+                if (!promptHistory.includes(prompt)) {
+                    promptHistory.push(prompt);
+                    if (promptHistory.length > 10) promptHistory.shift();
+                    localStorage.setItem('promptHistory', JSON.stringify(promptHistory));
+                    updateHistory();
+                }
+            };
+
+            img.onerror = () => {
+                loading.classList.remove('show');
+                generateBtn.disabled = false;
+                showError('❌ Failed to generate image. Please try again.');
+            };
+
+            img.src = imageUrl;
+        });
+
+        exampleBtn.addEventListener('click', () => {
+            const examples = [
+                'A majestic dragon flying over a medieval castle at sunset',
+                'A cyberpunk street with neon signs and rain reflections',
+                'An astronaut riding a horse on Mars',
+                'A magical forest with glowing mushrooms and fireflies',
+                'A steampunk airship floating above Victorian London',
+                'A serene Japanese garden with cherry blossoms',
+                'An underwater city with bioluminescent creatures',
+                'A cozy coffee shop on a rainy autumn day'
+            ];
+            promptTextarea.value = examples[Math.floor(Math.random() * examples.length)];
+        });
+
+        resetBtn.addEventListener('click', () => {
+            promptTextarea.value = '';
+            resultSection.classList.remove('show');
+            errorDiv.classList.remove('show');
+            loading.classList.remove('show');
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch(generatedImage.src);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `zaya-aimage-${Date.now()}.png`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                showError('❌ Failed to download. Right-click the image and save instead.');
+            }
+        });
+
+        promptTextarea.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

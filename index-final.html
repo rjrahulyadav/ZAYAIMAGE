@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAYA AIMAGE - Instant AI Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(126, 34, 206, 0.4), transparent);
+            border-radius: 50%;
+            top: -250px;
+            right: -250px;
+            animation: float 20s infinite;
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(30, 60, 114, 0.4), transparent);
+            border-radius: 50%;
+            bottom: -200px;
+            left: -200px;
+            animation: float 15s infinite reverse;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.1); }
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 60px;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .logo {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            animation: glow 3s ease-in-out infinite;
+        }
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5)); }
+            50% { filter: drop-shadow(0 0 25px rgba(102, 126, 234, 0.8)); }
+        }
+        .subtitle {
+            font-size: 1.3rem;
+            color: #666;
+            font-weight: 300;
+        }
+        .warning {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #2d3436;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(253, 203, 110, 0.3);
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+        }
+        .input-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        .model-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .model-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #666;
+            text-align: center;
+        }
+        .model-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        .model-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+        .btn {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        .result-panel {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            position: relative;
+        }
+        .placeholder {
+            text-align: center;
+            color: #999;
+        }
+        .placeholder-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+        }
+        .loading.show { display: block; }
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .generated-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .generated-image:hover {
+            transform: scale(1.02);
+        }
+        .examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .example {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #666;
+            border: 2px solid transparent;
+        }
+        .example:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        @media (max-width: 968px) {
+            .content { grid-template-columns: 1fr; }
+            .container { padding: 40px 30px; }
+            .logo { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">⚡ ZAYA AIMAGE</h1>
+            <p class="subtitle">Instant AI Image Generation</p>
+        </div>
+
+        <div class="warning">
+            ⚠️ Note: Free AI generates artistic images. For photorealistic quality, paid APIs like DALL-E 3 or Midjourney are required.
+        </div>
+
+        <div class="content">
+            <div class="input-panel">
+                <div class="input-group">
+                    <label>✍️ Describe Your Image</label>
+                    <textarea id="prompt" placeholder="Example: A beautiful sunset over mountains with vibrant colors"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>🎨 Choose Model</label>
+                    <div class="model-selector">
+                        <button class="model-btn active" data-model="flux">⚡ Flux (Fast)</button>
+                        <button class="model-btn" data-model="turbo">🚀 Turbo (Quick)</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="generateBtn">🎨 Generate Now</button>
+                <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
+
+                <div class="input-group">
+                    <label>💡 Quick Ideas</label>
+                    <div class="examples">
+                        <div class="example">🌅 Sunset landscape</div>
+                        <div class="example">🐱 Cute cat portrait</div>
+                        <div class="example">🏙️ Modern city</div>
+                        <div class="example">🌸 Flower garden</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <div class="placeholder" id="placeholder">
+                    <div class="placeholder-icon">🎨</div>
+                    <h3>Your Image Appears Here</h3>
+                    <p>Enter a prompt and click Generate</p>
+                </div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Generating...</p>
+                </div>
+                <img id="generatedImage" class="generated-image" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const promptTextarea = document.getElementById('prompt');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loading = document.getElementById('loading');
+        const placeholder = document.getElementById('placeholder');
+        const generatedImage = document.getElementById('generatedImage');
+        const modelButtons = document.querySelectorAll('.model-btn');
+        const examples = document.querySelectorAll('.example');
+
+        let selectedModel = 'flux';
+
+        modelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modelButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedModel = btn.dataset.model;
+            });
+        });
+
+        examples.forEach(ex => {
+            ex.addEventListener('click', () => {
+                promptTextarea.value = ex.textContent.substring(2);
+            });
+        });
+
+        generateBtn.addEventListener('click', () => {
+            const prompt = promptTextarea.value.trim();
+            if (!prompt) {
+                alert('⚠️ Please enter a description');
+                return;
+            }
+
+            const enhancedPrompt = `${prompt}, high quality, detailed`;
+            const encodedPrompt = encodeURIComponent(enhancedPrompt);
+            const timestamp = Date.now();
+            
+            let imageUrl;
+            if (selectedModel === 'flux') {
+                imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${timestamp}&nologo=true&model=flux`;
+            } else {
+                imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${timestamp}&nologo=true&model=turbo`;
+            }
+
+            placeholder.style.display = 'none';
+            generatedImage.style.display = 'none';
+            loading.classList.add('show');
+            generateBtn.disabled = true;
+
+            // Preload image
+            const img = new Image();
+            img.onload = () => {
+                setTimeout(() => {
+                    generatedImage.src = imageUrl;
+                    generatedImage.style.display = 'block';
+                    loading.classList.remove('show');
+                    generateBtn.disabled = false;
+                }, 500);
+            };
+            img.onerror = () => {
+                loading.classList.remove('show');
+                placeholder.style.display = 'block';
+                generateBtn.disabled = false;
+                alert('❌ Generation failed. Please try again.');
+            };
+            img.src = imageUrl;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            promptTextarea.value = '';
+            generatedImage.style.display = 'none';
+            placeholder.style.display = 'block';
+            loading.classList.remove('show');
+        });
+
+        generatedImage.addEventListener('click', async () => {
+            try {
+                const response = await fetch(generatedImage.src);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `zaya-${Date.now()}.png`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+            } catch {
+                alert('Right-click image and select "Save image as..."');
+            }
+        });
+
+        promptTextarea.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
